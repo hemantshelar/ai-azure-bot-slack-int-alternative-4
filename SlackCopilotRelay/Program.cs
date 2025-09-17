@@ -1,5 +1,6 @@
 using SlackCopilotRelay.Models;
 using SlackCopilotRelay.Services;
+using SlackCopilotRelay.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +38,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Add Slack verification middleware
+app.UseMiddleware<SlackVerificationMiddleware>();
+
 app.UseAuthorization();
 app.MapControllers();
 
