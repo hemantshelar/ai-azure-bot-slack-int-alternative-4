@@ -4,16 +4,18 @@
 
 ### **Step 1: Gather Requirements**
 
-- Confirm Copilot Studio bot is published and accessible via Direct Line API
-- Obtain necessary Azure subscription and permissions
+- Confirm Copilot Studio bot is published and functional
+- Obtain necessary Azure subscription and permissions for creating Azure Bot Service
 - Set up Slack workspace admin access for app installation
 - Document current bot capabilities and expected Slack behaviors
+- **Note**: Copilot Studio bots don't show Direct Line API directly - this will be enabled through Azure Bot Service connection
 
-### **Step 2: Create Azure Resources**
+### **Step 2: Create Azure Resources & Connect Copilot Studio**
 
 - Create Azure Bot Service resource in Azure portal
+- **Connect your existing Copilot Studio bot to the Azure Bot Service** (this is the key step)
 - Generate Bot Service connection credentials (App ID and App Secret)
-- Configure Direct Line channel for Copilot Studio communication
+- Configure Direct Line channel on the Azure Bot Service (not directly on Copilot Studio)
 - Set up Application Insights for monitoring (optional but recommended)
 
 ### **Step 3: Slack Application Setup**
@@ -40,21 +42,21 @@
 - Implement Bot Framework adapter for Azure Bot Service communication
 - Create Slack event handler for incoming Slack messages
 - Design message transformation layer (Slack ↔ Bot Framework format)
-- Implement Direct Line client for Copilot Studio communication
+- Implement Direct Line client for **Azure Bot Service** communication (which connects to Copilot Studio)
 - Add configuration management for secrets and endpoints
 
 ### **Step 6: Message Flow Implementation**
 
-#### **Incoming Flow**: Slack → Relay Service → Copilot Studio
+#### **Incoming Flow**: Slack → Relay Service → Azure Bot Service → Copilot Studio
 
 - Receive Slack events (messages, mentions, reactions)
 - Transform Slack message format to Bot Framework Activity
-- Forward to Copilot Studio via Direct Line API
+- Forward to **Azure Bot Service** via Direct Line API (Azure Bot Service routes to Copilot Studio)
 - Handle conversation state and user mapping
 
-#### **Outgoing Flow**: Copilot Studio → Relay Service → Slack
+#### **Outgoing Flow**: Copilot Studio → Azure Bot Service → Relay Service → Slack
 
-- Listen for Copilot Studio responses via Direct Line
+- Listen for responses from **Azure Bot Service** via Direct Line (Azure Bot Service receives from Copilot Studio)
 - Transform Bot Framework Activity to Slack message format
 - Send responses back to appropriate Slack channel/user
 - Handle rich content (cards, attachments, quick replies)
@@ -69,12 +71,13 @@
 
 ## **Phase 3: Integration and Configuration**
 
-### **Step 8: Copilot Studio Configuration**
+### **Step 8: Copilot Studio to Azure Bot Service Connection**
 
-- Configure Copilot Studio bot for external channel access
-- Set up Direct Line channel in Copilot Studio
-- Test Direct Line connectivity independently
+- **Connect your Copilot Studio bot to the Azure Bot Service** (following Microsoft's documentation)
+- Configure the connection settings and authentication
+- Test the connection between Copilot Studio and Azure Bot Service
 - Document any bot-specific response formats or behaviors
+- **Note**: Direct Line is configured on Azure Bot Service, not directly on Copilot Studio
 
 ### **Step 9: Azure Bot Service Channel Setup**
 
@@ -95,7 +98,7 @@
 ### **Step 11: Local Testing**
 
 - Set up local development environment with ngrok for webhooks
-- Test basic message flow: Slack → Relay → Copilot Studio → Relay → Slack
+- Test basic message flow: Slack → Relay → Azure Bot Service → Copilot Studio → Azure Bot Service → Relay → Slack
 - Verify user mapping and session management
 - Test error scenarios and edge cases
 
@@ -156,6 +159,28 @@
 - Retry logic for transient failures
 - User-friendly error messages
 - Dead letter queues for failed messages
+
+## **Architecture Overview**
+
+```text
+Slack Users
+    ↕
+Slack API
+    ↕
+C# Relay Service (ASP.NET Core)
+    ↕
+Azure Bot Service (Direct Line API)
+    ↕
+Copilot Studio Bot
+```
+
+**Key Architecture Notes:**
+
+- **Copilot Studio bots don't expose Direct Line API directly**
+- **Azure Bot Service acts as the intermediary** providing Direct Line API access
+- **The relay service communicates with Azure Bot Service**, not directly with Copilot Studio
+- **Azure Bot Service handles the connection to your Copilot Studio bot**
+- This follows Microsoft's recommended pattern for external channel integration
 
 ---
 
