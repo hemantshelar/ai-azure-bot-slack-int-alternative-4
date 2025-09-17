@@ -1,4 +1,5 @@
 using SlackCopilotRelay.Models;
+using SlackCopilotRelay.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,11 @@ builder.Services.Configure<AzureSettings>(
 
 // Add HTTP client
 builder.Services.AddHttpClient();
+
+// Add custom services
+builder.Services.AddScoped<ISlackService, SlackService>();
+builder.Services.AddScoped<IBotService, BotService>();
+builder.Services.AddScoped<MessageTransformService>();
 
 // Add Application Insights
 builder.Services.AddApplicationInsightsTelemetry();
