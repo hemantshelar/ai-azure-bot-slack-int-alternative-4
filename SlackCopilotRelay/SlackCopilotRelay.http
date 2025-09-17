@@ -1,0 +1,6 @@
+@SlackCopilotRelay_HostAddress = http://localhost:5103
+
+GET {{SlackCopilotRelay_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
